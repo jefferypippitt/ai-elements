@@ -97,46 +97,42 @@ const AIChat = () => {
             {messages.map((message) => (
               <div key={message.id}>
                 {message.role === "assistant" && (
-                  <Sources>
+                  <Sources key={`sources-${message.id}`}>
                     {message.parts.map((part, i) => {
-                      switch (part.type) {
-                        case "source-url":
-                          return (
-                            <>
-                              <SourcesTrigger
-                                count={
-                                  message.parts.filter(
-                                    (part) => part.type === "source-url"
-                                  ).length
-                                }
-                              />
-                              <SourcesContent key={`${message.id}-${i}`}>
-                                <Source
-                                  key={`${message.id}-${i}`}
-                                  href={part.url}
-                                  title={part.url}
-                                />
-                              </SourcesContent>
-                            </>
-                          );
+                      if (part.type === "source-url") {
+                        return (
+                          <div key={`${message.id}-source-${i}`}>
+                            <SourcesTrigger
+                              count={
+                                message.parts.filter(
+                                  (part) => part.type === "source-url"
+                                ).length
+                              }
+                            />
+                            <SourcesContent>
+                              <Source href={part.url} title={part.url} />
+                            </SourcesContent>
+                          </div>
+                        );
                       }
+                      return null;
                     })}
                   </Sources>
                 )}
-                <Message from={message.role} key={message.id}>
+                <Message from={message.role}>
                   <MessageContent>
                     {message.parts.map((part, i) => {
                       switch (part.type) {
                         case "text":
                           return (
-                            <Response key={`${message.id}-${i}`}>
+                            <Response key={`${message.id}-text-${i}`}>
                               {part.text}
                             </Response>
                           );
                         case "reasoning":
                           return (
                             <Reasoning
-                              key={`${message.id}-${i}`}
+                              key={`${message.id}-reasoning-${i}`}
                               className="w-full"
                               isStreaming={status === "streaming"}
                             >
